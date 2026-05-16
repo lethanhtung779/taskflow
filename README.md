@@ -61,7 +61,29 @@
 | **Build Tool** | Maven |
 | **IDE** | IntelliJ IDEA |
 
-## 📁 !Cấu trúc project![img_1.png](img_1.png)
+## 📁 !Cấu trúc project!
+
+
+
+```text
+taskflow/
+├── src/main/java/com/example/taskflow/
+│   ├── config/          # Security, Web configuration
+│   ├── controller/      # Handle requests (Auth, Task, Category, Profile)
+│   ├── model/           # Entities (User, Task, Category)
+│   ├── repository/      # JPA Repository
+│   └── service/         # Business logic
+│
+├── src/main/resources/
+│   ├── templates/       # Thymeleaf HTML files
+│   ├── static/          # CSS, JS, Images
+│   └── application.properties
+│
+├── uploads/
+│   └── avatars/         # User avatars
+│
+└── pom.xml              # Maven dependencies
+```
 
 ## 🚀 Cài đặt và chạy
 

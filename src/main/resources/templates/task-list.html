@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>TaskFlow - Quản lý công việc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Dashboard Stats Cards */
+.dashboard-stats {
+    margin-bottom: 2rem;
+}
+
+.dashboard-card {
+    border: none;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.chart-container {
+    background: white;
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.chart-container:hover {
+    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+}
+
+.chart-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #e9ecef;
+    color: #2d3748;
+}
+
+.chart-title i {
+    margin-right: 8px;
+    color: #667eea;
+}
+        .navbar-custom {
+            background: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            border: none;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .stats-card.active {
+            transform: translateY(-5px);
+            box-shadow: 0 0 0 3px white, 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .bg-gradient-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .bg-gradient-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .bg-gradient-info {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .form-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .form-card .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+
+        .task-card {
+            border: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .task-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .priority-HIGH { border-left: 5px solid #ef4444; }
+        .priority-MEDIUM { border-left: 5px solid #f59e0b; }
+        .priority-LOW { border-left: 5px solid #10b981; }
+
+        .task-done {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .filter-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #cbd5e1;
+        }
+
+        .filter-active {
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+        /* Task quá hạn - màu đỏ */
+.task-card.overdue {
+    border-left: 5px solid #dc3545 !important;
+    background: linear-gradient(90deg, #fff0f0 0%, #ffffff 100%);
+    box-shadow: 0 2px 10px rgba(220, 53, 69, 0.15);
+}
+
+.task-card.overdue .task-title {
+    color: #dc3545;
+}
+
+.overdue-badge {
+    background-color: #dc3545;
+    color: white;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+}
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-custom">
+    <div class="container">
+        <span class="navbar-brand text-white">
+            <i class="fas fa-check-circle me-2"></i>TaskFlow
+        </span>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/categories" class="btn btn-outline-light btn-sm">
+                <i class="fas fa-tags me-1"></i> Danh mục
+            </a>
+
+            <!-- User Dropdown với Avatar -->
+            <div class="dropdown">
+                <button class="btn btn-link text-white text-decoration-none dropdown-toggle d-flex align-items-center gap-2"
+                        type="button" data-bs-toggle="dropdown" aria-expanded="false" id="userDropdown">
+                    <img id="navAvatar" src="https://ui-avatars.com/api/?background=0d6efd&color=fff&name=User"
+                         style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid white;">
+                    <span id="navUsername" th:text="${#authentication.name}"></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/profile">
+                        <i class="fas fa-user-circle me-2"></i> Hồ sơ của tôi
+                    </a></li>
+                    <li><a class="dropdown-item" href="/tasks">
+                        <i class="fas fa-tasks me-2"></i> Công việc
+                    </a></li>
+                    <li><a class="dropdown-item" href="/categories">
+                        <i class="fas fa-tags me-2"></i> Danh mục
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="/logout">
+                        <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <!-- Stats Cards - Có thể click -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3 col-6">
+            <div class="stats-card bg-gradient-primary" data-filter="all" onclick="filterByStats('all')">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-white-50 mb-1 small text-uppercase fw-semibold">Tổng số việc</p>
+                            <h2 class="text-white mb-0 display-6 fw-bold" th:text="${#lists.size(tasks)}">0</h2>
+                        </div>
+                        <div class="stats-icon">
+                            <i class="fas fa-tasks fa-2x text-white opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stats-card bg-gradient-warning" data-filter="pending" onclick="filterByStats('pending')">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-white-50 mb-1 small text-uppercase fw-semibold">Đang thực hiện</p>
+                            <h2 class="text-white mb-0 display-6 fw-bold" th:text="${pendingCount}">0</h2>
+                        </div>
+                        <div class="stats-icon">
+                            <i class="fas fa-spinner fa-2x text-white opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stats-card bg-gradient-success" data-filter="done" onclick="filterByStats('done')">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-white-50 mb-1 small text-uppercase fw-semibold">Hoàn thành</p>
+                            <h2 class="text-white mb-0 display-6 fw-bold" th:text="${completedCount}">0</h2>
+                        </div>
+                        <div class="stats-icon">
+                            <i class="fas fa-check-circle fa-2x text-white opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="stats-card bg-gradient-info" data-filter="all" onclick="filterByStats('all')">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-white-50 mb-1 small text-uppercase fw-semibold">Tỷ lệ HT</p>
+                            <h2 class="text-white mb-0 display-6 fw-bold" th:text="${pendingCount + completedCount > 0 ? (completedCount * 100 / (pendingCount + completedCount)) : 0} + '%'">0%</h2>
+                        </div>
+                        <div class="stats-icon">
+                            <i class="fas fa-chart-line fa-2x text-white opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Bar - Hiển thị trạng thái lọc hiện tại -->
+    <div class="filter-bar">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <span class="fw-semibold">📌 Bộ lọc:</span>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary" id="btnAll" onclick="setQuickFilter('all')">📊 Tất cả</button>
+                        <button type="button" class="btn btn-outline-warning" id="btnPending" onclick="setQuickFilter('pending')">⏳ Đang thực hiện</button>
+                        <button type="button" class="btn btn-outline-success" id="btnDone" onclick="setQuickFilter('done')">✅ Hoàn thành</button>
+                    </div>
+                    <span id="currentFilterBadge" class="badge bg-primary">Hiển thị: Tất cả</span>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <input type="text" id="searchInput" class="form-control form-control-sm"
+                       placeholder="🔍 Tìm kiếm công việc..." onkeyup="filterBySearch()">
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Charts -->
+    <!-- Dashboard Charts -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-6">
+            <div class="chart-container">
+                <div class="chart-title">
+                    <i class="fas fa-chart-pie"></i> Tỷ lệ hoàn thành công việc
+                </div>
+                <canvas id="completionChart" style="max-height: 300px; width: 100%;"></canvas>
+                <div class="text-center mt-3">
+                    <span class="badge bg-success me-2">Hoàn thành: <span th:text="${completedCount}">0</span></span>
+                    <span class="badge bg-warning">Đang làm: <span th:text="${pendingCount}">0</span></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="chart-container">
+                <div class="chart-title">
+                    <i class="fas fa-chart-bar"></i> Phân bố theo độ ưu tiên
+                </div>
+                <canvas id="priorityChart" style="max-height: 300px; width: 100%;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form thêm công việc -->
+    <div class="form-card card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Thêm công việc mới</h5>
+        </div>
+        <div class="card-body">
+            <form action="/task/add" method="post" th:object="${newTask}">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Tên công việc *</label>
+                        <input type="text" th:field="*{title}" class="form-control" placeholder="Nhập tên công việc..." required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Hạn chót</label>
+                        <input type="date" th:field="*{dueDate}" class="form-control">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Độ ưu tiên</label>
+                        <select th:field="*{priority}" class="form-select">
+                            <option value="LOW">🟢 Thấp</option>
+                            <option value="MEDIUM" selected>🟡 Trung bình</option>
+                            <option value="HIGH">🔴 Cao</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Danh mục</label>
+                        <select th:field="*{category.id}" class="form-select">
+                            <option value="">-- Chọn danh mục --</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.icon} + ' ' + ${cat.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Mô tả</label>
+                        <textarea th:field="*{description}" class="form-control" rows="2" placeholder="Nhập mô tả chi tiết..."></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i> Thêm công việc
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Task List -->
+    <div th:each="task : ${tasks}" class="task-card"
+         th:classappend="'priority-' + ${task.priority}"
+         th:attr="data-priority=${task.priority},
+              data-status=${task.done ? 'done' : 'pending'},
+              data-title=${task.title},
+              data-duedate=${task.dueDate}">
+        <div class="card-body">
+            <div class="row align-items-start">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-start gap-2">
+                        <i th:if="!${task.done}" class="fas fa-circle text-warning mt-1" style="font-size: 0.7rem;"></i>
+                        <i th:if="${task.done}" class="fas fa-check-circle text-success mt-1"></i>
+                        <div>
+                            <h6 th:classappend="${task.done} ? 'task-done' : ''"
+                                th:text="${task.title}" class="fw-bold mb-1 task-title"></h6>
+                            <div th:if="${task.description}" class="text-muted small" th:text="${task.description}"></div>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="far fa-calendar-alt me-1"></i>
+                                    Hạn: <span th:text="${task.dueDate}"></span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mt-2 mt-md-0">
+                    <div class="d-flex flex-wrap gap-1">
+                    <span class="badge" th:class="${task.priority == 'HIGH' ? 'bg-danger' : (task.priority == 'MEDIUM' ? 'bg-warning text-dark' : 'bg-success')}"
+                          th:text="${task.priority == 'HIGH' ? '🔴 Cao' : (task.priority == 'MEDIUM' ? '🟡 Trung bình' : '🟢 Thấp')}"></span>
+                        <span th:if="${task.done}" class="badge bg-success">✅ Hoàn thành</span>
+                        <span th:unless="${task.done}" class="badge bg-secondary">⏳ Đang làm</span>
+                        <span th:if="${task.category}" class="badge category-badge" th:class="'bg-' + ${task.category.color} + ' text-white'"
+                              th:text="${task.category.icon} + ' ' + ${task.category.name}"></span>
+                        <!-- Badge Quá hạn sẽ được JavaScript thêm vào đây -->
+                    </div>
+                </div>
+                <div class="col-md-3 text-md-end mt-3 mt-md-0">
+                    <a th:if="!${task.done}" th:href="@{/task/done/{id}(id=${task.id})}" class="btn btn-sm btn-success me-1">✓ Xong</a>
+                    <a th:if="${task.done}" th:href="@{/task/pending/{id}(id=${task.id})}" class="btn btn-sm btn-warning me-1">↺ Làm lại</a>
+                    <a th:href="@{/task/edit/{id}(id=${task.id})}" class="btn btn-sm btn-primary me-1">✎ Sửa</a>
+                    <a th:href="@{/task/delete/{id}(id=${task.id})}" class="btn btn-sm btn-danger" onclick="return confirm('Xóa?')">🗑 Xóa</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Hàm tải thông tin user từ API
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('/profile/api/user-info');
+                const userInfo = await response.json();
+
+                // Cập nhật avatar
+                const avatarImg = document.getElementById('navAvatar');
+                if (avatarImg && userInfo.avatarUrl) {
+                    avatarImg.src = userInfo.avatarUrl;
+                }
+
+                // Lưu vào localStorage để dùng cho các trang khác
+                localStorage.setItem('userAvatar', userInfo.avatarUrl);
+                localStorage.setItem('userFullName', userInfo.fullName);
+
+            } catch (error) {
+                console.error('Lỗi khi tải thông tin user:', error);
+            }
+        }
+
+        // Hàm khôi phục avatar từ localStorage (nếu có)
+        function restoreAvatarFromCache() {
+            const cachedAvatar = localStorage.getItem('userAvatar');
+            if (cachedAvatar) {
+                const avatarImg = document.getElementById('navAvatar');
+                if (avatarImg) {
+                    avatarImg.src = cachedAvatar;
+                }
+            }
+        }
+
+        // Khi trang load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Thử khôi phục từ cache trước
+            restoreAvatarFromCache();
+            // Sau đó gọi API để cập nhật mới nhất
+            loadUserInfo();
+        });
+    </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let currentFilter = 'all'; // all, pending, done
+
+    // Hàm lọc theo stats card
+    function filterByStats(filter) {
+        currentFilter = filter;
+        applyFilter();
+        updateActiveState();
+    }
+
+    // Hàm lọc nhanh từ nút
+    function setQuickFilter(filter) {
+        currentFilter = filter;
+        applyFilter();
+        updateActiveState();
+    }
+
+    // Hàm lọc theo tìm kiếm
+    function filterBySearch() {
+        applyFilter();
+    }
+
+    // Hàm áp dụng tất cả bộ lọc
+    function applyFilter() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const tasks = document.querySelectorAll('.task-card');
+        let visibleCount = 0;
+
+        tasks.forEach(task => {
+            const taskStatus = task.getAttribute('data-status');
+            const taskTitle = task.getAttribute('data-title').toLowerCase();
+            let show = true;
+
+            // Lọc theo status (từ stats card)
+            if (currentFilter === 'pending' && taskStatus !== 'pending') {
+                show = false;
+            } else if (currentFilter === 'done' && taskStatus !== 'done') {
+                show = false;
+            }
+
+            // Lọc theo tìm kiếm
+            if (show && searchTerm !== '' && !taskTitle.includes(searchTerm)) {
+                show = false;
+            }
+
+            task.style.display = show ? 'block' : 'none';
+            if (show) visibleCount++;
+        });
+
+        // Cập nhật badge hiển thị
+        updateFilterBadge(visibleCount);
+    }
+
+    // Cập nhật badge trạng thái
+    function updateFilterBadge(visibleCount) {
+        const badge = document.getElementById('currentFilterBadge');
+        let filterText = '';
+        switch(currentFilter) {
+            case 'all': filterText = 'Tất cả'; break;
+            case 'pending': filterText = 'Đang thực hiện'; break;
+            case 'done': filterText = 'Hoàn thành'; break;
+        }
+        badge.textContent = `Hiển thị: ${filterText} (${visibleCount} việc)`;
+        badge.className = currentFilter === 'pending' ? 'badge bg-warning' :
+                          (currentFilter === 'done' ? 'badge bg-success' : 'badge bg-primary');
+    }
+
+    // Cập nhật active state cho stats cards
+    function updateActiveState() {
+        // Xóa active class khỏi tất cả stats cards
+        document.querySelectorAll('.stats-card').forEach(card => {
+            card.classList.remove('active');
+            card.style.opacity = '1';
+        });
+
+        // Thêm active class cho card tương ứng
+        let selector = '';
+        switch(currentFilter) {
+            case 'all': selector = '[data-filter="all"]'; break;
+            case 'pending': selector = '[data-filter="pending"]'; break;
+            case 'done': selector = '[data-filter="done"]'; break;
+        }
+
+        const activeCard = document.querySelector(selector);
+        if (activeCard) {
+            activeCard.classList.add('active');
+        }
+
+        // Cập nhật trạng thái nút quick filter
+        document.getElementById('btnAll').className = currentFilter === 'all' ? 'btn btn-primary btn-sm' : 'btn btn-outline-primary btn-sm';
+        document.getElementById('btnPending').className = currentFilter === 'pending' ? 'btn btn-warning btn-sm' : 'btn btn-outline-warning btn-sm';
+        document.getElementById('btnDone').className = currentFilter === 'done' ? 'btn btn-success btn-sm' : 'btn btn-outline-success btn-sm';
+    }
+
+    // Reset tất cả filter
+    function resetFilters() {
+        currentFilter = 'all';
+        document.getElementById('searchInput').value = '';
+        applyFilter();
+        updateActiveState();
+    }
+
+    // Đánh dấu task quá hạn
+function markOverdueTasks() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const tasks = document.querySelectorAll('.task-card');
+    tasks.forEach(task => {
+        const taskStatus = task.getAttribute('data-status');
+        const dueDateStr = task.getAttribute('data-duedate');
+
+        // Chỉ đánh dấu task chưa hoàn thành và có dueDate
+        if (taskStatus === 'pending' && dueDateStr) {
+            const dueDate = new Date(dueDateStr);
+            dueDate.setHours(0, 0, 0, 0);
+
+            if (dueDate < today) {
+                task.classList.add('overdue');
+
+                // Thêm badge "Quá hạn" nếu chưa có
+                const badgeContainer = task.querySelector('.d-flex.flex-wrap.gap-1');
+                if (badgeContainer && !task.querySelector('.overdue-badge')) {
+                    const overdueBadge = document.createElement('span');
+                    overdueBadge.className = 'overdue-badge';
+                    overdueBadge.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i>Quá hạn';
+                    badgeContainer.insertBefore(overdueBadge, badgeContainer.firstChild);
+                }
+            }
+        }
+    });
+}
+
+// Gọi function sau khi trang load và sau mỗi lần filter
+document.addEventListener('DOMContentLoaded', function() {
+    updateActiveState();
+    applyFilters();
+    markOverdueTasks();  // Thêm dòng này
+});
+
+// Cập nhật lại applyFilters để gọi markOverdueTasks
+function applyFilters() {
+    // ... code lọc hiện tại ...
+
+    // Sau khi lọc xong, đánh dấu task quá hạn
+    markOverdueTasks();
+}
+
+
+        // Biến lưu trữ chart instances
+let completionChart, priorityChart, categoryChart, dueDateChart;
+
+// Hàm khởi tạo biểu đồ
+function initCharts() {
+    // 1. Biểu đồ tròn - Tỷ lệ hoàn thành
+    const completionCtx = document.getElementById('completionChart').getContext('2d');
+    const completed = parseInt(document.querySelector('.stats-card.bg-gradient-success h2')?.innerText || '0');
+    const pending = parseInt(document.querySelector('.stats-card.bg-gradient-warning h2')?.innerText || '0');
+
+    completionChart = new Chart(completionCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Hoàn thành', 'Đang thực hiện'],
+            datasets: [{
+                data: [completed, pending],
+                backgroundColor: ['#10b981', '#f59e0b'],
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        font: { size: 12 },
+                        padding: 15
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = completed + pending;
+                            const percentage = total > 0 ? ((context.raw / total) * 100).toFixed(1) : 0;
+                            return `${context.label}: ${context.raw} (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    // 2. Biểu đồ cột - Độ ưu tiên
+    const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+    const priorityData = getPriorityStats();
+
+    priorityChart = new Chart(priorityCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Cao', 'Trung bình', 'Thấp'],
+            datasets: [{
+                label: 'Số lượng công việc',
+                data: [priorityData.high, priorityData.medium, priorityData.low],
+                backgroundColor: ['#ef4444', '#f59e0b', '#10b981'],
+                borderRadius: 8,
+                barPercentage: 0.6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: (ctx) => `${ctx.raw} công việc` } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: 'Số lượng' } }
+            }
+        }
+    });
+
+    // 3. Biểu đồ thanh ngang - Danh mục
+    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+    const categoryData = getCategoryStats();
+
+    categoryChart = new Chart(categoryCtx, {
+        type: 'bar',
+        data: {
+            labels: categoryData.labels,
+            datasets: [{
+                label: 'Số lượng công việc',
+                data: categoryData.values,
+                backgroundColor: categoryData.colors,
+                borderRadius: 8,
+                barPercentage: 0.6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            indexAxis: 'y',
+            plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: (ctx) => `${ctx.raw} công việc` } }
+            },
+            scales: {
+                x: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+
+    // 4. Biểu đồ đường - Hạn chót
+    const dueDateCtx = document.getElementById('dueDateChart').getContext('2d');
+    const dueDateData = getDueDateStats();
+
+    dueDateChart = new Chart(dueDateCtx, {
+        type: 'line',
+        data: {
+            labels: ['Quá hạn', 'Hôm nay', 'Tuần này', 'Sắp tới'],
+            datasets: [{
+                label: 'Công việc',
+                data: [dueDateData.overdue, dueDateData.today, dueDateData.thisWeek, dueDateData.future],
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                borderWidth: 3,
+                pointBackgroundColor: '#667eea',
+                pointBorderColor: '#fff',
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                tension: 0.3,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                tooltip: { callbacks: { label: (ctx) => `${ctx.raw} công việc` } }
+            },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: 'Số lượng' } }
+            }
+        }
+    });
+}
+
+// Hàm lấy thống kê độ ưu tiên
+function getPriorityStats() {
+    let high = 0, medium = 0, low = 0;
+    document.querySelectorAll('.task-card').forEach(task => {
+        const priority = task.getAttribute('data-priority');
+        const status = task.getAttribute('data-status');
+        if (priority === 'HIGH') high++;
+        else if (priority === 'MEDIUM') medium++;
+        else if (priority === 'LOW') low++;
+    });
+    return { high, medium, low };
+}
+
+// Hàm lấy thống kê danh mục
+function getCategoryStats() {
+    const categoryMap = new Map();
+    document.querySelectorAll('.task-card').forEach(task => {
+        const categoryBadge = task.querySelector('.category-badge');
+        if (categoryBadge) {
+            const categoryName = categoryBadge.innerText;
+            categoryMap.set(categoryName, (categoryMap.get(categoryName) || 0) + 1);
+        }
+    });
+
+    const colors = ['#667eea', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#ec489a', '#14b8a6', '#f97316'];
+    let colorIndex = 0;
+
+    return {
+        labels: Array.from(categoryMap.keys()),
+        values: Array.from(categoryMap.values()),
+        colors: Array.from(categoryMap.keys()).map(() => colors[colorIndex++ % colors.length])
+    };
+}
+
+// Hàm lấy thống kê hạn chót
+function getDueDateStats() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const nextWeek = new Date(today);
+    nextWeek.setDate(today.getDate() + 7);
+
+    let overdue = 0, todayCount = 0, thisWeek = 0, future = 0;
+
+    document.querySelectorAll('.task-card').forEach(task => {
+        const status = task.getAttribute('data-status');
+        const dueDateStr = task.getAttribute('data-duedate');
+
+        if (status === 'pending' && dueDateStr) {
+            const dueDate = new Date(dueDateStr);
+            dueDate.setHours(0, 0, 0, 0);
+
+            if (dueDate < today) overdue++;
+            else if (dueDate.getTime() === today.getTime()) todayCount++;
+            else if (dueDate <= nextWeek) thisWeek++;
+            else future++;
+        }
+    });
+
+    return { overdue, today: todayCount, thisWeek, future };
+}
+
+// Cập nhật tất cả biểu đồ
+function updateAllCharts() {
+    if (completionChart) {
+        const completed = document.querySelectorAll('.task-card[data-status="done"]').length;
+        const pending = document.querySelectorAll('.task-card[data-status="pending"]').length;
+        completionChart.data.datasets[0].data = [completed, pending];
+        completionChart.update();
+    }
+
+    if (priorityChart) {
+        const priorityData = getPriorityStats();
+        priorityChart.data.datasets[0].data = [priorityData.high, priorityData.medium, priorityData.low];
+        priorityChart.update();
+    }
+
+    if (categoryChart) {
+        const categoryData = getCategoryStats();
+        categoryChart.data.labels = categoryData.labels;
+        categoryChart.data.datasets[0].data = categoryData.values;
+        categoryChart.data.datasets[0].backgroundColor = categoryData.colors;
+        categoryChart.update();
+    }
+
+    if (dueDateChart) {
+        const dueDateData = getDueDateStats();
+        dueDateChart.data.datasets[0].data = [dueDateData.overdue, dueDateData.today, dueDateData.thisWeek, dueDateData.future];
+        dueDateChart.update();
+    }
+}
+
+// Cập nhật applyFilters để cập nhật biểu đồ
+function applyFilters() {
+    // ... code lọc hiện tại ...
+
+    // Cập nhật biểu đồ sau khi lọc
+    updateAllCharts();
+    markOverdueTasks();
+}
+
+// Khởi tạo biểu đồ khi trang load
+document.addEventListener('DOMContentLoaded', function() {
+    updateActiveState();
+    applyFilters();
+    markOverdueTasks();
+    initCharts();
+});
+
+       // Lấy thông tin user bao gồm avatar
+function loadUserAvatar() {
+    fetch('/api/user/avatar')
+        .then(response => response.json())
+        .then(data => {
+            if (data.avatarUrl) {
+                // Cập nhật avatar trong dropdown
+                const avatarImg = document.querySelector('.dropdown-toggle img');
+                if (avatarImg) {
+                    avatarImg.src = data.avatarUrl;
+                }
+                // Lưu vào session storage
+                sessionStorage.setItem('userAvatar', data.avatarUrl);
+            }
+        })
+        .catch(error => console.log('Không thể tải avatar:', error));
+}
+
+// Gọi khi trang load
+document.addEventListener('DOMContentLoaded', function() {
+    // Kiểm tra avatar trong session storage
+    const savedAvatar = sessionStorage.getItem('userAvatar');
+    if (savedAvatar) {
+        const avatarImg = document.querySelector('.dropdown-toggle img');
+        if (avatarImg) {
+            avatarImg.src = savedAvatar;
+        }
+    } else {
+        loadUserAvatar();
+    }
+});
+
+    // Khởi tạo khi trang load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateActiveState();
+        applyFilter();
+    });
+</script>
+</body>
+</html>

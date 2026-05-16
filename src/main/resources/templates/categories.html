@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quản lý danh mục - TaskFlow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container">
+        <span class="navbar-brand"><i class="fas fa-tags"></i> Quản lý danh mục</span>
+        <div>
+            <a href="/tasks" class="btn btn-outline-light btn-sm me-2">
+                <i class="fas fa-tasks"></i> Quay lại
+            </a>
+            <a href="/logout" class="btn btn-outline-light btn-sm">
+                <i class="fas fa-sign-out-alt"></i> Đăng xuất
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <!-- Form thêm danh mục -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Thêm danh mục mới</h5>
+        </div>
+        <div class="card-body">
+            <form action="/categories/add" method="post">
+                <div class="row">
+                    <div class="col-md-4">
+                        <input type="text" name="name" class="form-control" placeholder="Tên danh mục" required>
+                    </div>
+                    <div class="col-md-3">
+                        <input type="text" name="icon" class="form-control" placeholder="Icon (ví dụ: 🏠, 💼, 🎓)">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="color" class="form-select">
+                            <option value="primary">🔵 Xanh dương</option>
+                            <option value="success">🟢 Xanh lá</option>
+                            <option value="danger">🔴 Đỏ</option>
+                            <option value="warning">🟡 Vàng</option>
+                            <option value="info">🔷 Xanh nhạt</option>
+                            <option value="secondary">⚪ Xám</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100">Thêm</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Danh sách danh mục -->
+    <div class="card shadow">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="fas fa-list"></i> Danh sách danh mục</h5>
+        </div>
+        <div class="card-body">
+            <div th:if="${categories.isEmpty()}" class="text-center py-5">
+                <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Chưa có danh mục nào. Hãy thêm danh mục đầu tiên!</p>
+            </div>
+
+            <div class="row">
+                <div th:each="cat : ${categories}" class="col-md-3 mb-3">
+                    <div class="card shadow-sm" th:classappend="'border-' + ${cat.color}">
+                        <div class="card-body text-center">
+                            <h1 th:text="${cat.icon}">🏠</h1>
+                            <h6 th:text="${cat.name}">Tên danh mục</h6>
+                            <span class="badge" th:class="'bg-' + ${cat.color}" th:text="${cat.color}"></span>
+                            <div class="mt-2">
+                                <a th:href="@{/categories/delete/{id}(id=${cat.id})}"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Xóa danh mục này? Các công việc sẽ không còn danh mục.')">
+                                    <i class="fas fa-trash"></i> Xóa
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gợi ý icon -->
+    <div class="card mt-4 shadow">
+        <div class="card-header bg-light">
+            <small><i class="fas fa-info-circle"></i> Gợi ý icon:</small>
+        </div>
+        <div class="card-body">
+            <span class="me-3">🏠 Cá nhân</span>
+            <span class="me-3">💼 Công việc</span>
+            <span class="me-3">🎓 Học tập</span>
+            <span class="me-3">💪 Sức khỏe</span>
+            <span class="me-3">🎬 Giải trí</span>
+            <span class="me-3">🛒 Mua sắm</span>
+            <span class="me-3">✈️ Du lịch</span>
+            <span class="me-3">❤️ Gia đình</span>
+        </div>
+    </div>
+</div>
+</body>
+</html>

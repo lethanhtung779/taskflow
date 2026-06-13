@@ -19,4 +19,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     // Kiểm tra email đã tồn tại chưa
     boolean existsByEmail(String email);
+
+    // Tìm user theo provider (google, facebook...) và providerId
+    Optional<User> findByProviderAndProviderId(String provider, String providerId);
 }

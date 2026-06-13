@@ -1,4 +1,4 @@
-# 📋 TaskFlow - Quản lý Công việc Cá nhân
+# 📋 TaskFlow - Personal Task Manager
 
 [![Java](https://img.shields.io/badge/Java-17-blue.svg)](https://www.java.com/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.0-brightgreen.svg)](https://spring.io/projects/spring-boot)
@@ -6,54 +6,54 @@
 [![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-yellow.svg)](https://www.thymeleaf.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-purple.svg)](https://getbootstrap.com/)
 
-## 🎯 Giới thiệu
+## 🎯 Introduction
 
-**TaskFlow** là một ứng dụng web quản lý công việc cá nhân được xây dựng bằng **Java Spring Boot**. Ứng dụng giúp người dùng tổ chức, theo dõi và hoàn thành công việc hàng ngày một cách hiệu quả với giao diện thân thiện và nhiều tính năng hữu ích.
+**TaskFlow** is a personal task management web application built with **Java Spring Boot**. It helps users organize, track, and complete daily tasks efficiently with a user-friendly interface and many useful features.
 
-## ✨ Tính năng nổi bật
+## ✨ Key Features
 
-### 🔐 Xác thực & Bảo mật
-- Đăng ký / Đăng nhập tài khoản
-- Mã hóa mật khẩu BCrypt
-- Phân quyền người dùng với Spring Security
+### 🔐 Authentication & Security
+- Register / Login
+- BCrypt password encryption
+- User authorization with Spring Security
 
-### 📝 Quản lý công việc
-- Thêm, sửa, xóa công việc
-- Đánh dấu hoàn thành / làm lại
-- Đặt độ ưu tiên (Cao / Trung bình / Thấp)
-- Đặt hạn chót (Due Date)
-- Phân loại công việc theo danh mục (Cá nhân, Công việc, Học tập, Sức khỏe, Giải trí)
-- Tự động đánh dấu công việc quá hạn màu đỏ
+### 📝 Task Management
+- Add, edit, delete tasks
+- Mark as complete / reopen
+- Set priority (High / Medium / Low)
+- Set due date
+- Categorize by category (Personal, Work, Study, Health, Entertainment)
+- Auto-highlight overdue tasks in red
 
-### 🔍 Tìm kiếm & Lọc
-- Tìm kiếm công việc theo tên
-- Lọc theo trạng thái (Đang làm / Hoàn thành)
-- Lọc theo độ ưu tiên
-- Lọc theo danh mục
-- Click vào thẻ thống kê để lọc nhanh
+### 🔍 Search & Filter
+- Search tasks by name
+- Filter by status (Active / Completed)
+- Filter by priority
+- Filter by category
+- Click on stats cards for quick filtering
 
-### 📊 Dashboard & Thống kê
-- Biểu đồ tròn tỷ lệ hoàn thành
-- Biểu đồ cột phân bố theo độ ưu tiên
-- Thống kê số lượng công việc
-- Hiển thị tỷ lệ phần trăm hoàn thành
+### 📊 Dashboard & Statistics
+- Completion rate pie chart
+- Priority distribution bar chart
+- Task count statistics
+- Completion percentage display
 
-### 👤 Hồ sơ cá nhân
-- Xem và cập nhật thông tin
-- Đổi mật khẩu
+### 👤 Profile
+- View and update personal info
+- Change password
 - Upload avatar
-- Hiển thị thành tích (Badge)
-- Thống kê cá nhân (Streak ngày)
+- Achievement badges
+- Personal stats (day streak)
 
-### 🎨 Giao diện
-- Responsive trên mọi thiết bị
-- Hiệu ứng hover đẹp mắt
+### 🎨 Interface
+- Responsive across all devices
+- Beautiful hover effects
 
-## 🛠️ Công nghệ sử dụng
+## 🛠️ Tech Stack
 
-| Loại | Công nghệ |
+| Type | Technology |
 |------|-----------|
-| **Ngôn ngữ** | Java 17 |
+| **Language** | Java 17 |
 | **Framework** | Spring Boot 3.2, Spring MVC, Spring Security, Spring Data JPA |
 | **Template Engine** | Thymeleaf |
 | **Frontend** | HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js |
@@ -61,9 +61,7 @@
 | **Build Tool** | Maven |
 | **IDE** | IntelliJ IDEA |
 
-## 📁 !Cấu trúc project!
-
-
+## 📁 Project Structure
 
 ```text
 taskflow/
@@ -85,86 +83,88 @@ taskflow/
 └── pom.xml              # Maven dependencies
 ```
 
-## 🚀 Cài đặt và chạy
+## 🚀 Installation & Setup
 
-### Yêu cầu
+### Prerequisites
 - Java 17+
 - MySQL 8.0+
 - Maven
 
-### Các bước cài đặt
+### Installation Steps
 
-**1. Clone repository**
+**1. Clone the repository**
 ```bash
 git clone https://github.com/lethanhtung779/taskflow.git
 cd taskflow
-``` 
-**2. Tạo database MySQL**
+```
+
+**2. Create MySQL database**
 ```bash
 CREATE DATABASE taskflow_db;
-``` 
+```
 
-**3. Cấu hình kết nối database**
+**3. Configure database connection**
 ```bash
 spring.datasource.url=jdbc:mysql://localhost:3306/taskflow_db
 spring.datasource.username=root
-spring.datasource.password=mat_khau_cua_ban
-``` 
+spring.datasource.password=your_password
+```
 
-**4. Chạy ứng dụng**
+**4. Run the application**
 ```bash
 mvn spring-boot:run
-``` 
-5. Truy cập
+```
 
-Mở trình duyệt: http://localhost:8080
+**5. Access the app**
 
-Đăng ký tài khoản mới
+Open your browser: http://localhost:8080
 
-Bắt đầu quản lý công việc!
+Register a new account
+
+Start managing your tasks!
 
 ## 📞 API Endpoints
 
-| Method | Endpoint | Mô tả |
-|--------|----------|-------|
-| GET | `/login` | Trang đăng nhập |
-| GET/POST | `/register` | Đăng ký tài khoản |
-| GET | `/tasks` | Danh sách công việc |
-| POST | `/task/add` | Thêm công việc |
-| GET | `/task/done/{id}` | Đánh dấu hoàn thành |
-| GET | `/task/delete/{id}` | Xóa công việc |
-| GET/POST | `/task/edit/{id}` | Sửa công việc |
-| GET | `/categories` | Quản lý danh mục |
-| GET/POST | `/profile` | Hồ sơ cá nhân |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/login` | Login page |
+| GET/POST | `/register` | Account registration |
+| GET | `/tasks` | Task list |
+| POST | `/task/add` | Add task |
+| GET | `/task/done/{id}` | Mark as complete |
+| GET | `/task/delete/{id}` | Delete task |
+| GET/POST | `/task/edit/{id}` | Edit task |
+| GET | `/categories` | Manage categories |
+| GET/POST | `/profile` | User profile |
 
-🎯 Kết quả đạt được
-✅ Hoàn chỉnh một ứng dụng web full-stack
+## 🎯 Achievements
+✅ Complete full-stack web application
 
-✅ Áp dụng thành công Spring Boot và các module
+✅ Successfully applied Spring Boot and its modules
 
-✅ Xây dựng giao diện đẹp, thân thiện với người dùng
+✅ Built a beautiful, user-friendly interface
 
-✅ Triển khai các tính năng CRUD, tìm kiếm, lọc, thống kê
+✅ Implemented CRUD, search, filter, and statistics features
 
-✅ Tích hợp xác thực và phân quyền người dùng
+✅ Integrated authentication and authorization
 
-📈 Cải thiện trong tương lai
-Gửi email nhắc nhở công việc
+## 📈 Future Improvements
+- Email task reminders
 
-Xuất báo cáo Excel/PDF
+- Export reports to Excel/PDF
 
-API REST cho mobile app
+- REST API for mobile apps
 
-Chia sẻ công việc với người dùng khác
+- Share tasks with other users
 
-Thông báo real-time (WebSocket)
+- Real-time notifications (WebSocket)
 
-Deploy lên cloud (Render/Railway)
+- Deploy to cloud (Render/Railway)
 
-👨‍💻 Tác giả
-Lê Thanh Tùng
+## 👨‍💻 Author
+**Le Thanh Tung**
 
-GitHub: @lethanhtung779
+GitHub: [@lethanhtung779](https://github.com/lethanhtung779)
 
-⭐ Ủng hộ
-Nếu bạn thấy project này hữu ích, hãy cho mình một ⭐ nhé!
+## ⭐ Support
+If you find this project useful, please give it a ⭐!
